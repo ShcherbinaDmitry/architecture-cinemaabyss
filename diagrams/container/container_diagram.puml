@@ -6,7 +6,7 @@ title Диаграмма контейнеров "Кинобездна" (TO BE)
 Person(user, "Зритель", "Авторизуется, потребляет контент, оставляет оценки, комментарии, получает рекомендации, уведомления, оплачивает подписку")
 
 System_Boundary(cinema_abyss, "Кинобездна") {
-    Container(api_gateway, "API Gateway", "Kong", "Общий узел для доступа к микросервисам")
+    Container(api_gateway, "API Gateway", "", "Общий узел для доступа к микросервисам")
     ContainerQueue(message_broker, "Kafka\n", "Основной брокер сообщений")
     
     System_Boundary(client_domain, "Client domain") {
@@ -16,8 +16,7 @@ System_Boundary(cinema_abyss, "Кинобездна") {
     }
    
     System_Boundary(user_domain, "User domain") {
-
-        Container(user_service, "User service", "Go", "Авторизация, аутентификация, управление пользователями")
+        Container(user_service, "User service", "Авторизация, аутентификация, управление пользователями")
         ContainerDb(user_db, "User DB", "Пользователи, пароли, персональные данные")
     }
 
