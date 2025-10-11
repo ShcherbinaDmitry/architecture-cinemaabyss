@@ -83,6 +83,9 @@ coverage/
 .parcel-cache/
 reports/
 
+# Python
+.venv/
+
 # Postman
 newman/
 
