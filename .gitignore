@@ -85,6 +85,7 @@ reports/
 
 # Python
 .venv/
+/__pycache__/
 
 # Postman
 newman/

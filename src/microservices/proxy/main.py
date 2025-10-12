@@ -37,7 +37,7 @@ async def movie_reverse_proxy(request: Request):
     client = get_proxy_client()
     return await proxy_request(request, client)
 
-async def user_reverse_proxy(request: Request):
+async def reverse_proxy(request: Request):
     client = AsyncClient(base_url=MONOLITH_URL)
     return await proxy_request(request, client)
 
@@ -55,7 +55,9 @@ async def proxy_request(request: Request, client: AsyncClient):
     )
 
 app.add_route("/api/movies", movie_reverse_proxy, ["GET", "POST"])
-app.add_route("/api/users", user_reverse_proxy, ["GET", "POST"])
+app.add_route("/api/payments", reverse_proxy, ["GET", "POST"])
+app.add_route("/api/subscriptions", reverse_proxy, ["GET", "POST"])
+app.add_route("/api/users", reverse_proxy, ["GET", "POST"])
 
 if __name__ == "__main__":
     uvicorn.run(app, port=PORT)

@@ -255,7 +255,13 @@ func paymentEventHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data, err := io.ReadAll(r.Body)
-	defer r.Body.Close()
+	defer func() {
+		err := r.Body.Close()
+		if err != nil {
+			log.Println(err)
+		}
+	}()
+
 	if err != nil {
 		log.Println(err)
 		writeError(w, http.StatusInternalServerError, "internal server error")
