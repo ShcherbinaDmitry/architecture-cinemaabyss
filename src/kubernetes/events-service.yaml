@@ -29,7 +29,7 @@ spec:
           env:
             - name: PORT
               value: "8082"
-            - name: KAFKA_URL
+            - name: KAFKA_BROKERS
               value: "kafka:9092"
             - name: DATASOURCE_URL
               value: "jdbc:postgresql://$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable"
@@ -51,13 +51,13 @@ spec:
               memory: "128Mi"
           readinessProbe:
             httpGet:
-              path: /health
+              path: /api/events/health
               port: 8082
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet:
-              path: /health
+              path: /api/events/health
               port: 8082
             initialDelaySeconds: 15
             periodSeconds: 20
