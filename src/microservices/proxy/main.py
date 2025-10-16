@@ -54,10 +54,12 @@ async def proxy_request(request: Request, client: AsyncClient):
         background=BackgroundTask(rp_resp.aclose),
     )
 
-app.add_route("/api/movies", movie_reverse_proxy, ["GET", "POST"])
-app.add_route("/api/payments", reverse_proxy, ["GET", "POST"])
-app.add_route("/api/subscriptions", reverse_proxy, ["GET", "POST"])
-app.add_route("/api/users", reverse_proxy, ["GET", "POST"])
+METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
+app.add_route("/api/movies", movie_reverse_proxy, METHODS)
+app.add_route("/api/movies/{path:path}", movie_reverse_proxy, METHODS)
+app.add_route("/api/payments", reverse_proxy, METHODS)
+app.add_route("/api/subscriptions", reverse_proxy, METHODS)
+app.add_route("/api/users", reverse_proxy, METHODS)
 
 if __name__ == "__main__":
     uvicorn.run(app, port=PORT)

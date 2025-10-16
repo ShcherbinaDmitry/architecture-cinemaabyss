@@ -124,8 +124,7 @@ func handleTopicEvents(url, topic string) *kafka.Reader {
 		for {
 			msg, err := reader.ReadMessage(context.Background())
 			if err != nil {
-				log.Println(err)
-				break
+				log.Fatal(err)
 			}
 			log.Println(topic, "event", "key: ", string(msg.Key), "value: ", string(msg.Value))
 		}

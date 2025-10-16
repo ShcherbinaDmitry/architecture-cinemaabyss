@@ -5,7 +5,7 @@ global:
 
 # Image pull secrets
 imagePullSecrets:
-  dockerconfigjson: ewoJImF1dGhzIjogewoJCSJnaGNyLmlvIjogewoJCQkiYXV0aCI6ICJjMmhqYUdWeVltbHVZV1J0YVhSeWVUcG5hSEJmVTBSS05YbzBXREp6ZGtZd2N6UmlSMGxUVkZka1dFVnpNMmt4VDJkUk0zQnFObGRFIgoJCX0sCgkJImh0dHBzOi8vaW5kZXguZG9ja2VyLmlvL3YxLyI6IHt9LAoJCSJpbmZyYS1naXRsYWItcmVnLmdwYmwucnUiOiB7fSwKCQkicmVnaXN0cnktMS5kb2NrZXIuaW8iOiB7fQoJfSwKCSJjdXJyZW50Q29udGV4dCI6ICJkZXNrdG9wLWxpbnV4Igp9
+  dockerconfigjson: ewoJImF1dGhzIjogewoJCSJnaGNyLmlvIjogewoJCQkiYXV0aCI6ICJjMmhqYUdWeVltbHVZV1J0YVhSeWVUcG5hSEJmVTBSS05YbzBXREp6ZGtZd2N6UmlSMGxUVkZka1dFVnpNMmt4VDJkUk0zQnFObGRFIgoJCX0sCgkJImh0dHBzOi8vaW5kZXguZG9ja2VyLmlvL3YxLyI6IHsKCQkJImF1dGgiOiAiYzJoamFHVnlZbWx1WVdRNlFXNTRhVzkxY3pVM1pHOWphMlZ5IgoJCX0KCX0sCgkiY3VycmVudENvbnRleHQiOiAiZGVza3RvcC1saW51eCIKfQo=
 # Database configuration
 database:
   host: postgres
@@ -22,8 +22,8 @@ database:
       cpu: 1000m
       memory: 1Gi
     requests:
-      cpu: 500m
-      memory: 512Mi
+      cpu: 100m
+      memory: 256Mi
   persistence:
     enabled: true
     size: 10Gi
@@ -65,7 +65,7 @@ proxyService:
       cpu: 100m
       memory: 128Mi
   service:
-    port: 80
+    port: 8000
     targetPort: 8000
     type: ClusterIP
 
@@ -172,7 +172,7 @@ ingress:
         - path: /
           pathType: Prefix
           service: proxy-service
-          port: 80
+          port: 8000
         - path: /api/events
           pathType: Prefix
           service: events-service
@@ -180,6 +180,8 @@ ingress:
 
 # Application configuration
 config:
+  kafkaBrokers: "kafka:9092"
+
   # Strangler Fig configuration
   gradualMigration: "true"
-  moviesMigrationPercent: "75"
+  moviesMigrationPercent: "100"
