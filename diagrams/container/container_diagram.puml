@@ -1,0 +1,87 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров "Кинобездна" (TO BE)
+
+Person(user, "Зритель", "Авторизуется, потребляет контент, оставляет оценки, комментарии, получает рекомендации, уведомления, оплачивает подписку")
+
+System_Boundary(cinema_abyss, "Кинобездна") {
+    Container(api_gateway, "API Gateway", "", "Общий узел для доступа к микросервисам")
+    ContainerQueue(message_broker, "Kafka\n", "Основной брокер сообщений")
+    
+    System_Boundary(client_domain, "Client domain") {
+        Container(web_client, "Веб-приложение", "Веб-клиент")
+        Container(mobile_app, "Мобильное приложение")
+        Container(smart_tv_app, "Приложение Smart-TV")
+    }
+   
+    System_Boundary(user_domain, "User domain") {
+        Container(user_service, "User service", "Авторизация, аутентификация, управление пользователями")
+        ContainerDb(user_db, "User DB", "Пользователи, пароли, персональные данные")
+    }
+
+    System_Boundary(movie_domain, "Movie domain") {
+            Container(movie_service, "Movie service", "Работа с фильмами, управление каталогом и метаданными фильмов")
+            Container_Ext(content_provider, "Другие сервисы и источники")
+            ContainerDb(movie_metadata_db, "Metadata DB", "Хранит метаданные фильмов (оценки, лайки)")
+            ContainerDb(movie_analytics_db, "Analytics DB", "Clickhouse", "Хранит аналитику по фильмам")
+            Container(s3_storage, "S3 хранилище")
+    }
+
+    System_Boundary(payment_domain, "Payment domain") {
+        Container(payment_service, "Payment service")
+        ContainerDb(payment_db, "Payment DB", "Информация о прошедших платежах")
+        Container_Ext(external_payment_system, "Payment system", "Внешняя система оплаты")
+    }
+
+    System_Boundary(subscription_domain, "Subscription domain") {
+        Container(subscription_service, "Subscription service", "Управление подписками, генерация платежных запросов")
+        ContainerDb(subscription_db, "Subscription DB", "Виды, стоимость, активные подписки")
+    }
+
+    System_Boundary(event_domain, "Event domain") {
+        Container(event_service, "Event service", "Обработка событий, рассылка уведомлений")
+        ContainerDb(event_db, "Event DB", "Хранилище событий, доставленных уведомлений")
+    }
+
+    System_Boundary(recommendation_domain, "Recommendation domain") {
+        Container(recommendation_service, "Recommendation service", "Обрабатывает запросы к внешней системе, генерирует событие по рекомендации")
+        Container_Ext(external_recommendation_system, "Внешняя система рекомендаций")  
+    }
+    
+    Rel(user, web_client, "uses")
+    Rel(user, mobile_app, "uses")
+    Rel(user, smart_tv_app, "uses")
+    
+    Rel(web_client, api_gateway, "REST", "HTTPS")
+    Rel(mobile_app, api_gateway, "REST", "HTTPS")
+    Rel(smart_tv_app, api_gateway, "REST", "HTTPS")
+    
+    Rel(api_gateway, user_service, "REST")
+    Rel(user_service, user_db, "Запросы", "SQL")
+    Rel_D(user_service, message_broker, "User event", "публикация события")
+
+    Rel(api_gateway, movie_service, "REST")
+    Rel(movie_service, movie_metadata_db, "Запросы", "SQL")
+    Rel(movie_service, movie_analytics_db, "Запросы", "SQL")
+    Rel(movie_service, s3_storage, "Интегрируется")
+    Rel(movie_service, content_provider, "Работа с контентом")
+    Rel_D(movie_service, message_broker, "Movie event", "публикация события")
+
+    Rel(api_gateway, payment_service, "REST")
+    Rel(payment_service, payment_db, "Запросы", "SQL")
+    Rel(payment_service, external_payment_system, "Интегрируется")
+    Rel_D(payment_service, message_broker, "Payment event", "публикация события")
+
+    Rel(api_gateway, subscription_service, "REST")
+    Rel(subscription_service, subscription_db, "Запросы", "SQL")
+    Rel_D(subscription_service, message_broker, "Subscription event", "публикация события")
+
+    Rel(api_gateway, recommendation_service, "REST")
+    Rel(recommendation_service, external_recommendation_system, "Интегрируется")
+    Rel_D(recommendation_service, message_broker, "Recommendation event", "публикация события")
+
+    Rel(event_service, event_db, "Запросы", "SQL")
+    Rel(event_service, message_broker, "Потребляет события")
+}
+@enduml
